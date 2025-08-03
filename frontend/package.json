@@ -1,0 +1,13 @@
+{
+  "name": "todo-frontend",
+  "version": "1.0.0",
+  "description": "Frontend for Todo List Management App",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server . -p 3000 -c-1",
+    "dev": "npx http-server . -p 3000 -c-1 -o"
+  },
+  "keywords": ["todo", "frontend", "firebase"],
+  "author": "",
+  "license": "MIT"
+}

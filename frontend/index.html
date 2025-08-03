@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List Management App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Module 1: Authentication Section -->
+  <div id="auth-section" class="auth-container">
+    <!-- Login Form -->
+    <div id="login-form" class="auth-form">
+      <h2>Login</h2>
+      <form id="loginForm">
+        <input type="email" id="login-email" placeholder="Email" required>
+        <input type="password" id="login-password" placeholder="Password" required>
+        <button type="submit">Login with Email</button>
+      </form>
+      
+      <div class="auth-divider">
+        <span>OR</span>
+      </div>
+      
+      <button onclick="signInWithGoogle()" class="google-signin-btn">
+        <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google logo">
+        Continue with Google
+      </button>
+      
+      <p>
+        <a href="#" onclick="showRegister()">New Registration</a> | 
+        <a href="#" onclick="showForgotPassword()">Forgot Password?</a>
+      </p>
+      <div id="login-error" class="error-message"></div>
+    </div>
+
+    <!-- Registration Form -->
+    <div id="register-form" class="auth-form" style="display: none;">
+      <h2>New Registration</h2>
+      <form id="registerForm">
+        <input type="text" id="reg-username" placeholder="Username" required>
+        <input type="email" id="reg-email" placeholder="Email" required>
+        <input type="password" id="reg-password" placeholder="Password" required>
+        <input type="password" id="reg-confirm-password" placeholder="Confirm Password" required>
+        <button type="submit">Register with Email</button>
+      </form>
+      
+      <div class="auth-divider">
+        <span>OR</span>
+      </div>
+      
+      <button onclick="signInWithGoogle()" class="google-signin-btn">
+        <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google logo">
+        Sign up with Google
+      </button>
+      
+      <p><a href="#" onclick="showLogin()">Back to Login</a></p>
+      <div id="register-error" class="error-message"></div>
+    </div>
+
+    <!-- Forgot Password Form -->
+    <div id="forgot-form" class="auth-form" style="display: none;">
+      <h2>Forgot Password</h2>
+      <form id="forgotForm">
+        <input type="email" id="forgot-email" placeholder="Email" required>
+        <button type="submit">Send Reset Email</button>
+      </form>
+      <p><a href="#" onclick="showLogin()">Back to Login</a></p>
+      <div id="forgot-error" class="error-message"></div>
+      <div id="forgot-success" class="success-message"></div>
+    </div>
+  </div>
+
+  <!-- Module 2 & 3: Dashboard Section -->
+  <div id="dashboard-section" class="dashboard-container" style="display: none;">
+    <!-- Header -->
+    <div class="dashboard-header">
+      <h1>To-Do List Dashboard</h1>
+      <div class="user-info">
+        <span id="user-email"></span>
+        <button onclick="logout()" class="logout-btn">Logout</button>
+      </div>
+    </div>
+
+    <!-- Module 2: Create New Task -->
+    <div class="task-creation">
+      <h3>Create New Task</h3>
+      <form id="taskForm">
+        <div class="form-row">
+          <input type="text" id="task-title" placeholder="Task Title" required>
+          <select id="task-priority">
+            <option value="Low">Low Priority</option>
+            <option value="Medium" selected>Medium Priority</option>
+            <option value="High">High Priority</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <textarea id="task-description" placeholder="Task Description"></textarea>
+          <input type="date" id="task-due-date">
+        </div>
+        <button type="submit">Add Task</button>
+      </form>
+    </div>
+
+    <!-- Module 3: Dashboard Controls -->
+    <div class="dashboard-controls">
+      <h3>Task Management</h3>
+      
+      <!-- Search -->
+      <div class="search-section">
+        <input type="text" id="search-input" placeholder="Search tasks..." oninput="filterTasks()">
+      </div>
+
+      <!-- Filters and Sorting -->
+      <div class="filter-sort-section">
+        <div class="filter-group">
+          <label>Status Filter:</label>
+          <select id="status-filter" onchange="filterTasks()">
+            <option value="all">All Tasks</option>
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        
+        <div class="sort-group">
+          <label>Sort By:</label>
+          <select id="sort-by" onchange="sortTasks()">
+            <option value="created-desc">Created Date (Latest)</option>
+            <option value="created-asc">Created Date (Oldest)</option>
+            <option value="due-desc">Due Date (Latest)</option>
+            <option value="due-asc">Due Date (Earliest)</option>
+            <option value="priority">Priority</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks Display -->
+    <div class="tasks-section">
+      <!-- Pending Tasks -->
+      <div class="task-category">
+        <h3>Pending Tasks (<span id="pending-count">0</span>)</h3>
+        <div id="pending-tasks" class="tasks-container">
+          <!-- Pending tasks will be loaded here -->
+        </div>
+      </div>
+
+      <!-- Completed Tasks -->
+      <div class="task-category">
+        <h3>Completed Tasks (<span id="completed-count">0</span>)</h3>
+        <div id="completed-tasks" class="tasks-container">
+          <!-- Completed tasks will be loaded here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Scripts -->
+  <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-analytics.js";
+    import { 
+      getAuth, 
+      createUserWithEmailAndPassword, 
+      signInWithEmailAndPassword, 
+      signOut, 
+      sendPasswordResetEmail,
+      onAuthStateChanged,
+      GoogleAuthProvider,
+      signInWithPopup
+    } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyAxhL77J1VfZJd3rqRyR-AtlPYSnZoXnn4",
+      authDomain: "task-mate-90eee.firebaseapp.com",
+      databaseURL: "https://task-mate-90eee-default-rtdb.firebaseio.com",
+      projectId: "task-mate-90eee",
+      storageBucket: "task-mate-90eee.firebasestorage.app",
+      messagingSenderId: "112228413597",
+      appId: "1:112228413597:web:462ca468a2da42bc4f6474",
+      measurementId: "G-LNQQDFF7BS"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    // Make Firebase auth available globally
+    window.firebaseAuth = auth;
+    window.googleProvider = googleProvider;
+    window.createUserWithEmailAndPassword = createUserWithEmailAndPassword;
+    window.signInWithEmailAndPassword = signInWithEmailAndPassword;
+    window.signInWithPopup = signInWithPopup;
+    window.signOut = signOut;
+    window.sendPasswordResetEmail = sendPasswordResetEmail;
+    window.onAuthStateChanged = onAuthStateChanged;
+  </script>
+  
+  <script src="app.js"></script>
+</body>
+</html>
